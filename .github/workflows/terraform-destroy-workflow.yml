@@ -1,0 +1,23 @@
+name: Terraform Destroy
+
+on:
+  workflow_dispatch:
+    inputs:
+      folder:
+        description: "Terraform folder to destroy"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  destroy:
+    uses: ./.github/workflows/terraform-reusable-workflow.yml
+    with:
+      folder: ${{ github.event.inputs.folder }}
+      command: destroy
+    secrets:
+      AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+      AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}

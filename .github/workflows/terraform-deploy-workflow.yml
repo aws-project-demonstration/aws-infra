@@ -1,0 +1,250 @@
+
+## Please uncommit this workflow before use ##
+# name: Deploy Infra with Terraform
+
+# on:
+#   push:
+#     branches:
+#       - main
+#       - dev
+#     paths:
+#       - 'vpc/**'
+#       - 'eks-addons/**'
+#       - 'security-groups/**'
+#       - 'eks-cluster/**'
+#       - 'eks-managed-nodegroup/**'
+#       - 'argocd-setup/**'
+#       - 'argocd-bootstrap/**'
+#       - 'rds/**'
+#       - 'ecr/**'
+#       - 'ssm/**'
+#       - 'pod-identity/**'
+#       - 'grafana-ec2/**'
+#       - 'cloudfront/**'
+#       - 'waf/**'
+
+#   workflow_dispatch:
+#     inputs:
+#       folder:
+#         description: 'Select Terraform module to deploy'
+#         required: true
+#         type: choice
+#         options:
+#           - vpc
+#           - eks-addons
+#           - security-groups
+#           - eks-cluster
+#           - eks-managed-nodegroup
+#           - argocd-setup
+#           - argocd-bootstrap
+#           - rds
+#           - ecr
+#           - ssm
+#           - pod-identity
+#           - grafana-ec2
+#           - cloudfront
+#           - waf
+
+# permissions:
+#   id-token: write
+#   contents: read
+
+# jobs:
+
+#   changes:
+#     if: github.event_name == 'push'
+#     runs-on: ubuntu-latest
+
+#     outputs:
+#       vpc: ${{ steps.filter.outputs.vpc }}
+#       security-groups: ${{ steps.filter.outputs.security-groups }}
+#       eks-addons: ${{ steps.filter.outputs.eks-addons }}
+#       eks: ${{ steps.filter.outputs.eks }}
+#       eks-managed-nodegroup: ${{ steps.filter.outputs.eks-managed-nodegroup }}
+#       cloudfront: ${{ steps.filter.outputs.cloudfront }}
+#       waf: ${{ steps.filter.outputs.waf }}
+#       argocd-setup: ${{ steps.filter.outputs.argocd-setup }}
+#       argocd-bootstrap: ${{ steps.filter.outputs.argocd-bootstrap }}
+#       rds: ${{ steps.filter.outputs.rds }}
+#       ecr: ${{ steps.filter.outputs.ecr }}
+#       ssm: ${{ steps.filter.outputs.ssm }}
+#       pod-identity: ${{ steps.filter.outputs.pod-identity }}
+#       grafana-ec2: ${{ steps.filter.outputs.grafana-ec2 }}
+
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
+
+#       - name: Detect changed folders
+#         id: filter
+#         uses: dorny/paths-filter@v3
+#         with:
+#           filters: |
+#             vpc:
+#               - 'vpc/**'
+#             security-groups:
+#               - 'security-groups/**'
+#             eks-addons:
+#               - 'eks-addons/**'
+#             eks:
+#               - 'eks-cluster/**'
+#             eks-managed-nodegroup:
+#               - 'eks-managed-nodegroup/**'
+#             cloudfront:
+#               - 'cloudfront/**'
+#             waf:
+#               - 'waf/**'
+#             argocd-setup:
+#               - 'argocd-setup/**'
+#             argocd-bootstrap:
+#               - 'argocd-bootstrap/**'
+#             rds:
+#               - 'rds/**'
+#             ecr:
+#               - 'ecr/**'
+#             ssm:
+#               - 'ssm/**'
+#             pod-identity:
+#               - 'pod-identity/**'
+#             grafana-ec2:
+#               - 'grafana-ec2/**'
+
+#   vpc:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'vpc') || needs.changes.outputs.vpc == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: vpc
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   eks-addons:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'eks-addons') || needs.changes.outputs.eks-addons == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: eks-addons
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   security-groups:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'security-groups') || needs.changes.outputs.security-groups == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: security-groups
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   eks:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'eks-cluster') || needs.changes.outputs.eks == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: eks-cluster
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   eks-managed-nodegroup:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'eks-managed-nodegroup') || needs.changes.outputs.eks-managed-nodegroup == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: eks-managed-nodegroup
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   cloudfront:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'cloudfront') || needs.changes.outputs.cloudfront == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: cloudfront
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   waf:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'waf') || needs.changes.outputs.waf == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: waf
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   argocd-setup:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'argocd-setup') || needs.changes.outputs.argocd-setup == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: argocd-setup
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   argocd-bootstrap:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'argocd-bootstrap') || needs.changes.outputs.argocd-bootstrap == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: argocd-bootstrap
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   rds:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'rds') || needs.changes.outputs.rds == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: rds
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   ecr:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'ecr') || needs.changes.outputs.ecr == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: ecr
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   ssm:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'ssm') || needs.changes.outputs.ssm == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: ssm
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   pod-identity:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'pod-identity') || needs.changes.outputs.pod-identity == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: pod-identity
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+
+#   grafana-ec2:
+#     needs: changes
+#     if: ${{ always() && ((github.event_name == 'workflow_dispatch' && inputs.folder == 'grafana-ec2') || needs.changes.outputs.grafana-ec2 == 'true') }}
+#     uses: ./.github/workflows/terraform-reusable-workflow.yml
+#     with:
+#       folder: grafana-ec2
+#     secrets:
+#       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+#       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}

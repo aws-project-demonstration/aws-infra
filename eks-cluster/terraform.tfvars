@@ -1,0 +1,6 @@
+eks_name                        = "banknifty-cluster"
+eks_authentication_mode         = "API_AND_CONFIG_MAP"
+eks_cluster_role                = "GenAI-eks_cluster_role"
+region_name                     = "ap-south-1"
+vpc_name                        = "banknifty-vpc"
+environment                     = "dev"
